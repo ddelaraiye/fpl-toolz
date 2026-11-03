@@ -73,6 +73,16 @@ def get_json(path, ttl=600, params=None):
         data = r.json()
         _TTL[key] = (now, data)
         return data
+    except requests.HTTPError as e:
+        # A 404 on an entry/ endpoint means the Team ID doesn't exist
+        # (typo or test ID) — not an outage. Say so plainly.
+        resp = getattr(e, "response", None)
+        if resp is not None and resp.status_code == 404 and path.startswith("entry/"):
+            raise Exception("Team ID not found — FPL has no entry matching this "
+                            "ID. Double-check the number in your entry URL.")
+        if hit:
+            return hit[1]
+        raise Exception("FPL API is currently unavailable (Rate limited or Server Error). Please try again in a few minutes.")
     except requests.RequestException as e:
         if hit:
             return hit[1] # Return stale cache if API fails
@@ -373,7 +383,9 @@ def run_engine(team_id, horizon=1, use_defcon=False, override_seed=None):
     bench = order_bench(bench)
     
     chips = chips_state(hist_rows, gw)
-    bank = squad_info.get("bank") or (hist_rows[-1].get("bank", 0) or 0) / 10.0 if hist_rows else 0.0
+    bank = squad_info.get("bank")
+    if bank is None:
+        bank = (hist_rows[-1].get("bank", 0) or 0) / 10.0 if hist_rows else 0.0
     fts = banked_fts(hist_rows, gw)
     wc_active = (squad_info.get("active_chip") == "wildcard" or chips.get("active") == "wildcard")
 
