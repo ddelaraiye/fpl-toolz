@@ -85,17 +85,19 @@ The V2 local archive also contains `README_V2.md`, `SPEC_V2.md`, `VALIDATION.md`
 
 ## Security and local state
 
-The uploaded V1 archive included a populated local configuration file and generated account/team state. Those are not part of the GitHub repository and must never be committed or copied into project documentation. Treat credentials contained in that upload as exposed and rotate them. The V1 and V2 archives also contain local state files that should be excluded from future source bundles unless a specific, redacted fixture is needed.
+- Never commit `config.py`, `.env`, credentials, session cookies, private team exports or generated local account state.
+- Use a redacted `config.example.py` for setup documentation.
+- Exclude local JSON/CSV state from source bundles unless a redacted fixture is required for a specific test.
+- If a credential has been included in any shared archive, rotate it and check for reuse.
 
 ## Recommended sequence
 
-1. Rotate any exposed FPL credentials and remove them from local configuration; use a redacted `config.example.py` only.
-2. Preserve the V1 CLI snapshot as a separate historical source line. Decide whether V1 is a maintained companion, archived predecessor or intended future package.
-3. Add focused regression tests for the confirmed V1 and V2 defects in the technical audit.
-4. Fix correctness defects before adding more AI, mobile or autonomous-agent scope.
-5. Reconcile formula definitions and data units across the two implementations.
-6. Restore version-controlled project documentation and pin dependencies.
-7. Only after correctness and tests are stable, prioritise backlog enhancements by user value and evidence.
+1. Preserve the V1 CLI snapshot as a separate historical source line. Decide whether V1 is a maintained companion, archived predecessor or intended future package.
+2. Add focused regression tests for the confirmed V1 and V2 defects in the technical audit.
+3. Fix correctness defects before adding more AI, mobile or autonomous-agent scope.
+4. Reconcile formula definitions and data units across the two implementations.
+5. Restore version-controlled project documentation and pin dependencies.
+6. Only after correctness and tests are stable, prioritise backlog enhancements by user value and evidence.
 
 ## Scope and authority
 This handoff is documentation and audit only. No FPL API calls, account authentication, account mutations, formula changes, UI changes or deployment were performed.
